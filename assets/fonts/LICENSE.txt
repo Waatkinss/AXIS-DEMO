@@ -1,0 +1,7 @@
+Tipografías incluidas en AXIS (subconjunto latino, formato WOFF2, sin modificar).
+Todas son de código abierto: SIL Open Font License 1.1 (https://openfontlicense.org) o Apache License 2.0, según la familia.
+Origen: Google Fonts (https://fonts.google.com). Cada familia pertenece a sus autores.
+Familias: Inter, Roboto, Open Sans, Montserrat, Poppins, Nunito, Lato, Raleway, Work Sans, DM Sans, Manrope, Outfit, Rubik,
+Quicksand, Barlow, Barlow Condensed, Oswald, Bebas Neue, Anton, Teko, Chakra Petch, Exo 2, Orbitron, Audiowide, Abril Fatface,
+Merriweather, Playfair Display, Lora, Libre Baskerville, EB Garamond, Cormorant Garamond, Roboto Slab, Bitter,
+JetBrains Mono, Fira Code, IBM Plex Mono, Space Mono, Caveat, Pacifico, Permanent Marker.

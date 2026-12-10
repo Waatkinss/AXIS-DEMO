@@ -198,8 +198,12 @@ dialog.stu.stm.wide{width:min(640px,96vw)}
 .trow .tn em{align-self:flex-start;margin:2px 0;padding:0 8px;border-radius:999px;background:var(--ac);color:#fff;font-style:normal;font-size:10.5px;font-weight:700}
 .trow .tn small{color:var(--mu);font-size:12px}
 .tact{display:flex;align-items:center;gap:2px;flex:none}.tact>button:not(.ib){padding:4px 12px;border-radius:8px;margin-right:4px}
-.thumb{display:grid;grid-template-columns:34px 62px;gap:3px;flex:none;padding:5px;border-radius:8px;background:#000}
-.thumb .tile{position:relative;display:block;height:22px}.thumb .tile .sk{position:absolute;display:flex;align-items:center;justify-content:center;font-size:10px}.thumb .tile .bo{position:absolute;inset:0;border-radius:inherit}
+.thumb{display:flex;flex:none;padding:6px;border-radius:9px;border:1px solid rgba(128,128,128,.32)}
+.thumb .tgrid{display:grid;grid-template-columns:30px 50px 12px 12px 12px;grid-auto-rows:16px;gap:2px;padding:2px;border-radius:6px}
+.thumb .tile{position:relative;display:block;min-width:0}
+.thumb .tile .sk{position:absolute;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;line-height:1.1}
+.thumb .tile .bo{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.thumb .tcell{display:block;border-radius:2px}
 .nameRow{display:flex;gap:6px;align-items:center}.nameRow input{flex:1;min-width:120px;height:30px;border-radius:8px;background:var(--s0,#10151D)}
 .tbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-top:4px}
 .tbar button{border-radius:9px;display:inline-flex;gap:6px;align-items:center}.tbar button.danger{background:none}
@@ -248,3 +252,26 @@ dialog.stu.stm.pw{width:min(1180px,96vw)}
 
 .stm .apsave{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:9px;font-size:14px;font-weight:700}
 .stm .arow{margin-top:6px}.stm .asws{display:inline-flex;gap:4px;flex:none}.stm .asw{display:block;width:18px;height:18px;border-radius:5px;border:1px solid rgba(128,128,128,.55)}
+
+/* ---------- V17 · selector de tipografías con buscador ---------- */
+.ddm.fdd{padding:0;gap:0;overflow:hidden}
+.fds{padding:8px;border-bottom:1px solid var(--bd)}
+.fds input{display:block;width:100%;height:32px;margin:0;padding:0 14px;border-radius:999px;background:var(--s1,#1C2330);border:1px solid var(--bd);color:var(--ink);font-size:13px}
+.fds input:focus{outline:0;border-color:var(--ac)}
+.fdl{display:flex;flex-direction:column;gap:1px;padding:5px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--bd2) transparent}
+.fdl::-webkit-scrollbar{width:6px}.fdl::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:6px;border:0}
+.fdl .ddo{flex:none;min-height:34px;font-size:15px}
+.fdl .ddo[hidden],.fdl .ddg[hidden],.fde[hidden]{display:none}
+.fde{margin:0;padding:14px 12px;color:var(--mu);font-size:13px;text-align:center}
+.qchip.qfont{gap:8px}.qchip.qfont .chv{color:var(--mu)}
+/* relleno: cinco opciones (3 + 2) */
+.stu .seg.fill{display:grid;grid-template-columns:repeat(6,1fr);border-radius:14px}
+.stu .seg.fill button{grid-column:span 2;white-space:normal;line-height:1.2;padding:6px 4px}
+.stu .seg.fill button:nth-child(n+4){grid-column:span 3}
+/* vista previa avanzada: mismas superficies que la tabla real */
+.stu .pv{background:var(--hx-out,var(--s0,#07090D))}
+.stu .pv[style*="--hx-grid"] .hab{border-radius:10px}
+/* pestañas de la edición rápida: caben en pantallas estrechas */
+.qtabs{max-width:100%;overflow-x:auto;scrollbar-width:none}.qtabs::-webkit-scrollbar{display:none}
+.qtab{flex:none}
+@media(max-width:760px){.qtab{padding:5px 10px;font-size:12.5px}}

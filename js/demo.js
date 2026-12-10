@@ -3,13 +3,14 @@
    Solo se carga en la versión de demostración (tools/build-dist.js); la versión personal carga js/personal.js en su lugar.
    Ver docs/ARQUITECTURA.md */
 window.AXIS_DEMO={
- hide:['universidad','poker'], /* módulos específicos que no aparecen en la navegación de la demo (el código se conserva) */
- nav:['inicio','habitos','core4','cuentas','ahora','urgente','plan','objetivos','ideas'], /* navegación superior de la demo */
+ /* Navegación completa (01–09). Operativos: Inicio, Habit Tracker, CORE 4 y Balance de cuentas; el resto aparece bloqueado. */
+ lockMobile:true, /* «Vista móvil» bloqueada */
+ /* Configuración visual inicial (punto de partida para todos los usuarios; después es libremente personalizable) */
+ settings:{homeLook:'bento',homeDefault:'bento',navLook:'edi',navDefault:'edi',navAlign:'center',skin:'obsidiana',frame:{s:'none',r:0,w:0,m:0},hv:{def:'wide'}},
  tagline:'Awareness · Execution · Intelligence · System',blurTagline:true,iconColor:'#DC2626',lockNewRem:true,blurSlogan:true, /* lema desenfocado en Inicio */
- locked:['ahora','urgente','plan','objetivos','ideas','desarrollo','herramientas','camino'], /* módulos restringidos: contenido desenfocado + candado */
+ locked:['universidad','poker','ahora','urgente','memoria','habitlab','plan','objetivos','ideas','desarrollo','herramientas','camino'], /* módulos restringidos: contenido desenfocado + candado */
  lockedAreas:['ingles','proyectos'],                    /* áreas de CORE 4 restringidas */
  lock:{title:'Acceso restringido',sub:'En desarrollo...'},
- histCollapsed:true, /* Balance de cuentas: historial de movimientos plegado por defecto */
  cuentasNotice:{title:'Información sensible',text:'Seguridad en desarrollo. No introducir datos sensibles.',by:'Desarrollado por Miguel Hdez.'},
  tripLabel:'Viaje',
  catColors:{'Rutina diaria':'#e08bc0','Salud y entrenamiento':'#4ade80','Estudios y aprendizaje':'#22d3ee','Productividad':'#f87171','Bienestar':'#fb923c'},

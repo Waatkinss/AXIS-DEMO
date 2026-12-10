@@ -13,19 +13,27 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const DARK=ST.DARK='#1C232E',GAP_MON=ST.GAP_MON=5;
 
 /* ---------- valores predeterminados y validación ---------- */
-const COMMON={border:'none',bw:2,radius:5,opacity:100,shadow:0,neon:false,grad:false,gradDir:'h',mx:0,my:0,hover:15,height:null,color:null,color2:null,borderColor:null,textColor:null,font:null};
+const COMMON={border:'none',bw:2,radius:5,opacity:100,neon:false,italic:false,underline:false,strike:false,grad:false,gradDir:'h',mx:0,my:0,hover:15,height:null,color:null,color2:null,borderColor:null,textColor:null,font:null};
 const DEF=ST.DEF={cat:{...COMMON,fill:'solid',size:12,weight:800,align:'auto',pad:6,gap:6,layout:'col'},hab:{...COMMON,fill:'dark',size:13,weight:700,align:'left',pad:4}};
-const BORDERS=ST.BORDERS=[['grid','Cuadrícula'],['solid','Continuo'],['dashed','Discontinuo'],['dotted','Punteado'],['double','Doble'],['side','Barra lateral'],['corners','Esquinas'],['underline','Subrayado'],['none','Sin contorno']];
-const NUM={bw:[1,5],radius:[0,12],opacity:[0,100],shadow:[0,3],size:[10,18],weight:[400,900],mx:[0,12],my:[0,5],pad:[0,20],gap:[0,20],hover:[0,40],height:[18,48]};
-const FONTS=ST.FONTS=[['','Predeterminada',''],['serif','Clásica',"Georgia,'Times New Roman',serif"],['mono','Monoespaciada',"ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',monospace"],['round','Redondeada',"ui-rounded,'Trebuchet MS','Segoe UI',sans-serif"],['cond','Condensada',"'Arial Narrow','Roboto Condensed','Franklin Gothic Medium',Arial,sans-serif"],['impact','Impacto',"Impact,'Arial Black',sans-serif"]];
+/* contornos: cuatro estilos + «Sin contorno». Los estilos retirados se convierten al más parecido (LEGACY_BORDER) al leer, importar o migrar */
+const BORDERS=ST.BORDERS=[['solid','Continuo'],['side','Barra lateral'],['underline','Subrayado'],['diag','Esquinas diagonales'],['none','Sin contorno']];
+const LEGACY_BORDER={grid:'solid',dashed:'solid',dotted:'solid',double:'solid',corners:'diag'};
+const NUM={bw:[1,5],radius:[0,12],opacity:[0,100],size:[10,18],weight:[400,900],mx:[0,12],my:[0,5],pad:[0,20],gap:[0,20],hover:[0,40],height:[18,48]};
+/* Catálogo único de tipografías (edición rápida y avanzada). Las cinco del sistema son accesos rápidos; las demás son de código abierto (SIL OFL),
+   empaquetadas en assets/fonts y declaradas en css/fonts.css: el navegador solo descarga las que realmente se usan. */
+const FQ=[['serif','Clásica',"Georgia,'Times New Roman',serif"],['mono','Monoespaciada',"ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',monospace"],['round','Redondeada',"ui-rounded,'Trebuchet MS','Segoe UI',sans-serif"],['cond','Condensada',"'Arial Narrow','Roboto Condensed','Franklin Gothic Medium',Arial,sans-serif"],['impact','Impacto',"Impact,'Arial Black',sans-serif"]];
+const FO=[['inter','Inter','sans-serif','Sans-serif'],['roboto','Roboto','sans-serif','Sans-serif'],['opensans','Open Sans','sans-serif','Sans-serif'],['montserrat','Montserrat','sans-serif','Sans-serif'],['poppins','Poppins','sans-serif','Sans-serif'],['nunito','Nunito','sans-serif','Sans-serif'],['lato','Lato','sans-serif','Sans-serif'],['raleway','Raleway','sans-serif','Sans-serif'],['worksans','Work Sans','sans-serif','Sans-serif'],['dmsans','DM Sans','sans-serif','Sans-serif'],['manrope','Manrope','sans-serif','Sans-serif'],['outfit','Outfit','sans-serif','Sans-serif'],['rubik','Rubik','sans-serif','Sans-serif'],['quicksand','Quicksand','sans-serif','Sans-serif'],['barlow','Barlow','sans-serif','Sans-serif'],['barlowc','Barlow Condensed','sans-serif','Titulares'],['oswald','Oswald','sans-serif','Titulares'],['bebas','Bebas Neue','sans-serif','Titulares'],['anton','Anton','sans-serif','Titulares'],['teko','Teko','sans-serif','Titulares'],['chakra','Chakra Petch','sans-serif','Titulares'],['exo2','Exo 2','sans-serif','Titulares'],['orbitron','Orbitron','sans-serif','Titulares'],['audiowide','Audiowide','sans-serif','Titulares'],['abril','Abril Fatface','serif','Titulares'],['merriweather','Merriweather','serif','Serif'],['playfair','Playfair Display','serif','Serif'],['lora','Lora','serif','Serif'],['baskerville','Libre Baskerville','serif','Serif'],['garamond','EB Garamond','serif','Serif'],['cormorant','Cormorant Garamond','serif','Serif'],['robotoslab','Roboto Slab','serif','Serif'],['bitter','Bitter','serif','Serif'],['jetbrains','JetBrains Mono','monospace','Monoespaciadas'],['firacode','Fira Code','monospace','Monoespaciadas'],['plexmono','IBM Plex Mono','monospace','Monoespaciadas'],['spacemono','Space Mono','monospace','Monoespaciadas'],['caveat','Caveat','cursive','Manuscritas'],['pacifico','Pacifico','cursive','Manuscritas'],['marker','Permanent Marker','cursive','Manuscritas']].map(([k,n,g,grp])=>[k,n,"'"+n+"',"+g,grp]);
+const FONTS=ST.FONTS=[['','Por defecto',''],...FQ,...FO];
+ST.FONT_QUICK=FQ.map(f=>f[0]);
+const FGROUPS=ST.FONT_GROUPS=[['Del sistema',FQ.map(f=>[f[0],f[1],f[2]])],...["Sans-serif","Titulares","Serif","Monoespaciadas","Manuscritas"].map(g=>[g,FO.filter(f=>f[3]===g).map(f=>[f[0],f[1],f[2]])])];
 const FCSS=Object.fromEntries(FONTS.filter(f=>f[0]).map(f=>[f[0],f[2]]));
 const ENUM={font:FONTS.filter(f=>f[0]).map(f=>f[0]),fill:['solid','dark'],border:BORDERS.map(b=>b[0]),gradDir:['h','v','d'],align:['auto','left','center','right'],layout:['col','bar']};
 const TNUM={catW:[60,300],habW:[100,420],dayW:[40,175],spacing:[0,4]};
 const hexOk=ST.hex=v=>{let s=String(v??'').trim().replace(/^#/,'');if(/^[0-9a-f]{3}$/i.test(s))s=[...s].map(c=>c+c).join('');return/^[0-9a-f]{6}$/i.test(s)?'#'+s.toUpperCase():null};
-const clean=o=>{const r={};for(const[k,v]of Object.entries(o||{})){
+const clean=o=>{const r={};for(const[k0,v0]of Object.entries(o||{})){const k=k0,v=k==='border'&&LEGACY_BORDER[v0]?LEGACY_BORDER[v0]:v0;
  if(NUM[k]){if(typeof v==='number'&&isFinite(v))r[k]=Math.max(NUM[k][0],Math.min(NUM[k][1],v))}
  else if(ENUM[k]){if(ENUM[k].includes(v))r[k]=v}
- else if(k==='neon'||k==='grad')r[k]=!!v;
+ else if(k==='neon'||k==='grad'||k==='italic'||k==='underline'||k==='strike')r[k]=!!v;
  else if(/color/i.test(k)){const h=hexOk(v);if(h)r[k]=h}}return r};
 const tbl=cfg=>{const r={};for(const[k,[a,b]]of Object.entries(TNUM)){const v=cfg.table?.[k];if(typeof v==='number'&&isFinite(v))r[k]=Math.max(a,Math.min(b,v))}return r};
 
@@ -70,24 +78,28 @@ const paint=ST.paint=o=>{const solid=o.fill==='solid',a=o.opacity/100,DK=SURF.ce
  const bg=o.grad?`linear-gradient(${{h:90,v:180,d:135}[o.gradDir]}deg,${rgba(c1,a)},${rgba(c2,a)})`:rgba(c1,a);
  const seen=mix(SURF.mode==='dark'||SURF.mode==='graphite'?'#000000':'#FFFFFF',o.grad?mix(c1,c2,.5):c1,a),fg=o.textColor||ink(seen),bc=o.borderColor||(solid?mix(o.color,'#FFFFFF',.55):o.color),w=o.bw;
  const sh=[];
- if(o.shadow){const n=o.shadow;sh.push(`inset 0 1px 0 rgba(255,255,255,${(.09*n).toFixed(2)})`,`inset 0 -${n+1}px ${n*2}px rgba(0,0,0,${(.2+.1*n).toFixed(2)})`,`0 ${n}px ${n*3}px rgba(0,0,0,.75)`)}
  if(o.neon)sh.push(`0 0 6px 1px ${rgba(bc,.6)}`,`inset 0 0 7px ${rgba(bc,.45)}`);
- let bo='';
- if(o.border==='solid'||o.border==='dashed'||o.border==='dotted')bo=`border:${w}px ${o.border} ${bc}`;
- else if(o.border==='double')bo=`border:${w+2}px double ${bc}`;
- else if(o.border==='grid')bo=`box-shadow:inset -${w}px -${w}px 0 0 ${bc}`;
+ let bo='',clip='',glow='',cut=0;
+ if(o.border==='solid')bo=`border:${w}px solid ${bc}`;
  else if(o.border==='side')bo=`box-shadow:inset ${w}px 0 0 ${bc}`;
  else if(o.border==='underline')bo=`box-shadow:inset 0 -${w}px 0 ${bc}`;
- else if(o.border==='corners'){const g=`linear-gradient(${bc},${bc})`,L=8;
-  bo=`border-radius:0;background:${['left top','right top','left bottom','right bottom'].flatMap(p=>[`${g} ${p}/${L}px ${w}px no-repeat`,`${g} ${p}/${w}px ${L}px no-repeat`]).join(',')}`}
- return{fg,bg,bo,shadow:sh.join(',')}};
+ else if(o.border==='diag'){
+  /* esquinas cortadas en diagonal: la casilla se recorta y el contorno sigue el mismo perfil (marco con regla evenodd) */
+  const c=Math.min(9,4+Math.round(o.radius*.5)),k=+(c+w*.4142).toFixed(2),P=(a,b)=>`${a} ${b}`,N=v=>`calc(100% - ${v}px)`;
+  const out=[P(c+'px',0),P(N(c),0),P('100%',c+'px'),P('100%',N(c)),P(N(c),'100%'),P(c+'px','100%'),P(0,N(c)),P(0,c+'px')],
+   inn=[P(k+'px',w+'px'),P(N(k),w+'px'),P(N(w),k+'px'),P(N(w),N(k)),P(N(k),N(w)),P(k+'px',N(w)),P(w+'px',N(k)),P(w+'px',k+'px')];
+  clip=`polygon(${out.join(',')})`;cut=c;
+  bo=`background:${bc};clip-path:polygon(evenodd,${[...out,out[0],...inn,inn[0]].join(',')})`;
+  if(o.neon){sh.length=0;glow=`filter:drop-shadow(0 0 3px ${rgba(bc,.75)})`}}
+ return{fg,bg,bo,clip,glow,cut,shadow:sh.join(',')}};
 
 /* Capa visual de una celda. Es absoluta: nunca modifica las dimensiones de la celda. */
 ST.skin=(o,content,{right=0,align,padL}={})=>{const p=paint(o),al=o.align==='auto'?(align||'center'):o.align;
- /* el texto no pisa la barra lateral ni el contorno doble */
- const edge=o.border==='side'?o.bw+5:o.border==='double'?o.bw+4:0;padL=Math.max(padL??o.pad,edge);
- const st=`top:${o.my}px;bottom:${o.my}px;left:${o.mx}px;right:${o.mx+right}px;border-radius:${o.radius}px;background:${p.bg};font-size:${o.size}px;font-weight:${o.weight};${FCSS[o.font]?'font-family:'+FCSS[o.font]+';':''}justify-content:${{left:'flex-start',center:'center',right:'flex-end'}[al]};padding:0 ${o.pad}px 0 ${padL}px${p.shadow?';box-shadow:'+p.shadow:''}`;
- return{td:`color:${p.fg};--hv:${1+o.hover/100}`,html:`<div class=sk style="${st}">${content}${p.bo?`<i class=bo style="${p.bo}"></i>`:''}</div>`}};
+ /* el texto no pisa la barra lateral ni las esquinas cortadas */
+ const edge=o.border==='side'?o.bw+5:p.cut?p.cut+2:0;padL=Math.max(padL??o.pad,edge);
+ const deco=[o.underline&&'underline',o.strike&&'line-through'].filter(Boolean).join(' ');
+ const st=`top:${o.my}px;bottom:${o.my}px;left:${o.mx}px;right:${o.mx+right}px;border-radius:${p.clip?0:o.radius}px;background:${p.bg};font-size:${o.size}px;font-weight:${o.weight};${FCSS[o.font]?'font-family:'+FCSS[o.font]+';':''}${o.italic?'font-style:italic;':''}${deco?'text-decoration:'+deco+';':''}justify-content:${{left:'flex-start',center:'center',right:'flex-end'}[al]};padding:0 ${Math.max(o.pad,p.cut?p.cut+2:0)}px 0 ${padL}px${p.clip?';clip-path:'+p.clip:''}${p.shadow?';box-shadow:'+p.shadow:''}`;
+ return{td:`color:${p.fg};--hv:${1+o.hover/100}${p.glow?';'+p.glow:''}`,html:`<div class=sk style="${st}">${content}${p.bo?`<i class=bo style="${p.bo}"></i>`:''}</div>`}};
 
 /* Anchuras finales: automáticas o manuales (12 columnas) con los ajustes de Studio por encima */
 ST.geometry=(cfg,base)=>{const t=tbl(cfg),w=base.slice(),sp=t.spacing??1;
@@ -139,14 +151,29 @@ ST.qeOn=()=>!!Q;
 
 /* ---------- temas ---------- */
 const TS=()=>{const d=D();if(!d.themes||typeof d.themes!=='object'||Array.isArray(d.themes))d.themes={};const t=d.themes;t.v=1;if(!Array.isArray(t.list))t.list=[];return t};
+/* Paleta de un tema (pal): se reparte entre las categorías del usuario por orden y se guarda como «base» (el mecanismo de colores por categoría de Studio) */
+const palBase=pal=>Object.fromEntries(blocks().map((b,i)=>[b.id,pal[i%pal.length]]));
+const dk=(grid,cell,out)=>({mode:'dark',sets:{dark:{...(out?{out}:{}),grid,cell}}});
 const PRE=ST.PRESETS=[
  {id:'classic',name:'Classic',desc:'La apariencia original de AXIS',cfg:{global:{cat:{},hab:{}},cats:{},habits:{},table:{}}},
  {id:'minimal',name:'Minimal',desc:'Superficies oscuras y barras discretas',cfg:{global:{cat:{fill:'dark',border:'side',bw:3,radius:3,weight:700,hover:8},hab:{fill:'dark',border:'none',radius:3,weight:600,hover:8}},cats:{},habits:{},table:{spacing:2}}},
- {id:'tactical',name:'Tactical',desc:'Ángulos rectos, esquinas y tipografía técnica',cfg:{global:{cat:{fill:'solid',border:'corners',bw:2,radius:0,weight:900,size:11,font:'mono',shadow:1,hover:20},hab:{fill:'dark',border:'side',bw:3,radius:0,weight:700,size:12,font:'mono',hover:20}},cats:{},habits:{},table:{}}},
+ {id:'tactical',name:'Tactical',desc:'Esquinas diagonales, ángulos rectos y tipografía técnica',cfg:{global:{cat:{fill:'solid',border:'diag',bw:2,radius:6,weight:900,size:11,font:'mono',hover:20},hab:{fill:'dark',border:'side',bw:3,radius:0,weight:700,size:12,font:'mono',hover:20}},cats:{},habits:{},table:{}}},
  {id:'neon',name:'Neon',desc:'Contornos luminosos sobre fondo oscuro',cfg:{global:{cat:{fill:'dark',border:'solid',bw:2,radius:8,neon:true,weight:800,hover:25},hab:{fill:'dark',border:'solid',bw:1,radius:6,neon:true,weight:700,hover:25}},cats:{},habits:{},table:{}}},
- {id:'excel',name:'Excel Mode',desc:'Cuadrícula continua, bordes negros y estética clásica de hoja de cálculo',cfg:{global:{cat:{fill:'solid',border:'grid',bw:1,borderColor:'#000000',radius:0,shadow:0,gap:0,weight:800,hover:10,align:'center'},hab:{fill:'solid',border:'grid',bw:1,borderColor:'#000000',radius:0,shadow:0,weight:700,hover:10}},cats:{},habits:{},table:{spacing:0}}},
- {id:'mono',name:'Monochrome',desc:'Escala de grises',cfg:{global:{cat:{fill:'solid',color:'#E2E8F0',border:'none',radius:4,weight:800},hab:{fill:'dark',color:'#64748B',border:'solid',bw:1,radius:4,weight:600}},cats:{},habits:{},table:{}}}];
-const allThemes=()=>[...PRE.map(t=>({...t,pre:true})),...TS().list.map(t=>({...t,pre:false}))];
+ {id:'excel',name:'Excel Mode',desc:'Cuadrícula continua, bordes negros y estética clásica de hoja de cálculo',cfg:{global:{cat:{fill:'solid',border:'solid',bw:1,borderColor:'#000000',radius:0,gap:0,weight:800,hover:10,align:'center'},hab:{fill:'solid',border:'solid',bw:1,borderColor:'#000000',radius:0,weight:700,hover:10}},cats:{},habits:{},table:{spacing:0}}},
+ {id:'mono',name:'Monochrome',desc:'Escala de grises',cfg:{global:{cat:{fill:'solid',color:'#E2E8F0',border:'none',radius:4,weight:800},hab:{fill:'dark',color:'#64748B',border:'solid',bw:1,radius:4,weight:600}},cats:{},habits:{},table:{}}},
+ {id:'midnight',name:'Midnight',desc:'Azul noche y acentos fríos.',pal:['#38BDF8','#60A5FA','#818CF8','#22D3EE','#2DD4BF','#A5B4FC','#7DD3FC'],
+  cfg:{global:{cat:{fill:'solid',border:'none',radius:6,weight:800,font:'inter',hover:18},hab:{fill:'dark',border:'side',bw:3,radius:6,weight:600,font:'inter',hover:18}},cats:{},habits:{},table:{spacing:2},surface:dk('#050A16','#111D38')}},
+ {id:'graphite',name:'Graphite',desc:'Gris grafito, sobrio y profesional.',pal:['#B4B4B4','#8C8C8C','#D6D6D6','#9A9A9A','#C6C6C6','#7A7A7A'],
+  cfg:{global:{cat:{fill:'solid',border:'none',radius:2,weight:700,font:'plexmono',size:11,hover:12},hab:{fill:'dark',border:'none',radius:2,weight:500,font:'plexmono',size:12,hover:12}},cats:{},habits:{},table:{spacing:2},surface:{mode:'graphite'}}},
+ {id:'paper',name:'Paper',desc:'Claro, limpio y cálido.',pal:['#B59F7B','#8DA891','#8FA2B8','#C69C92','#B9B48C','#A598BE'],
+  cfg:{global:{cat:{fill:'solid',border:'none',radius:6,weight:700,font:'lora',hover:10},hab:{fill:'dark',border:'none',radius:6,weight:500,font:'lora',hover:10}},cats:{},habits:{},table:{spacing:2},surface:{mode:'light',sets:{light:{out:'#F5F0E6',grid:'#F5F0E6',cell:'#E7E0D0'}}}}},
+ {id:'pastel',name:'Pastel',desc:'Colores suaves y categorías diferenciadas.',pal:['#C4B5FD','#86D9BC','#F9B8B8','#FDE68A','#A5D8F3','#F5C6E7'],
+  cfg:{global:{cat:{fill:'solid',border:'none',radius:8,weight:800,font:'nunito',hover:15},hab:{fill:'dark',border:'none',radius:8,weight:700,font:'nunito',hover:15}},cats:{},habits:{},table:{spacing:3},surface:dk('#1B1E2C','#2A2F44')}},
+ {id:'crimson',name:'Crimson',desc:'Negro profundo y acentos rojos.',pal:['#EF4444','#B91C1C','#FB7185','#DC2626','#F43F5E','#9F1239'],
+  cfg:{global:{cat:{fill:'solid',border:'none',radius:2,weight:800,size:13,font:'barlowc',hover:20},hab:{fill:'dark',border:'side',bw:3,radius:2,weight:700,size:14,font:'barlowc',hover:20}},cats:{},habits:{},table:{spacing:1},surface:dk('#000000','#17090C')}},
+ {id:'nordic',name:'Nordic',desc:'Tonos azulados y verdes desaturados.',pal:['#88C0D0','#A3BE8C','#B48EAD','#81A1C1','#EBCB8B','#8FBCBB'],
+  cfg:{global:{cat:{fill:'solid',border:'none',radius:4,weight:700,font:'worksans',hover:12},hab:{fill:'dark',border:'none',radius:4,weight:500,font:'worksans',hover:12}},cats:{},habits:{},table:{spacing:2},surface:dk('#242933','#3B4252','#2E3440')}}];
+const allThemes=()=>[...PRE.map(t=>({...t,cfg:t.pal?{...t.cfg,base:palBase(t.pal)}:t.cfg,pre:true})),...TS().list.map(t=>({...t,pre:false}))];
 const themeMatches=t=>{const wb=!!(t.cfg&&t.cfg.base),ws=!!(t.cfg&&t.cfg.surface);return cfgKey(snapshot(),wb,ws)===cfgKey(t.cfg,wb,ws)};
 const activeTheme=()=>{const l=allThemes();return l.filter(t=>!t.pre).find(themeMatches)||l.find(themeMatches)||null};
 const uniqName=(n,skipId)=>{n=String(n||'').trim().replace(/\s+/g,' ').slice(0,40)||'Mi tema';const used=new Set(allThemes().filter(t=>t.id!==skipId).map(t=>t.name.toLowerCase()));let m=n,i=2;while(used.has(m.toLowerCase()))m=`${n} (${i++})`;return m};
@@ -165,6 +192,15 @@ ST.importThemes=txt=>{let o;try{o=JSON.parse(txt)}catch(e){throw new Error('El a
  const out=items.filter(x=>x&&typeof x==='object'&&x.cfg&&typeof x.cfg==='object').slice(0,50).map(x=>{const c=sane(x.cfg);if(!x.cfg.base)delete c.base;return newTheme(String(x.name||'Tema importado'),c)});
  if(!out.length)throw new Error('El archivo no contiene ningún tema');return out};
 ST.resetOriginal=()=>{const s=snapshot();return ST.commit({...s,global:{cat:{},hab:{}},cats:{},habits:{},table:{},surface:{}})};
+/* ---------- migración V17: contornos retirados → equivalente más cercano; se elimina la sombra. Idempotente; conserva el resto de preferencias ---------- */
+const migLayer=o=>{let ch=false;if(o&&typeof o==='object'){if(typeof o.border==='string'&&LEGACY_BORDER[o.border]){o.border=LEGACY_BORDER[o.border];ch=true}if('shadow'in o){delete o.shadow;ch=true}}return ch};
+const migCfg=c=>{let ch=false;if(!c||typeof c!=='object')return false;const L=x=>{if(migLayer(x))ch=true};L(c.global?.cat);L(c.global?.hab);for(const x of Object.values(c.cats||{})){L(x?.cat);L(x?.hab)}for(const x of Object.values(c.habits||{}))L(x);return ch};
+const migrate17=()=>{const d=S.d;if(!d||!Array.isArray(d.migrations)||d.migrations.includes('studio-v17'))return false;
+ const bk=JSON.stringify({studio:d.studio,themes:d.themes});let ch=migCfg(d.studio);for(const t of(d.themes&&d.themes.list)||[])if(migCfg(t.cfg))ch=true;
+ if(ch)try{localStorage.setItem('axis.studio.pre-v17.'+(window.AXIS_PERSONAL?'p':window.AXIS_DEMO?'d':'b'),bk)}catch(e){}
+ d.migrations.push('studio-v17');return true};
+{const norm0=S.norm;S.norm=()=>{norm0();if(migrate17())S.save()};if(migrate17())S.save()}
+ST.migrate17=migrate17;
 /* apariencia del Habit Tracker (exterior · cuadrícula · casillas) */
 ST.getSurface=()=>cleanSurf(snapshot().surface);
 ST.setSurface=o=>{const s=snapshot();s.surface=cleanSurf(o);return ST.commit(s)};
@@ -212,7 +248,7 @@ const QSW=['#94A3B8','#FACC15','#45D779','#E53935','#38BDF8','#A78BFA','#D4C3A3'
 /* ---------- desplegable personalizado (host = diálogo o página) ---------- */
 let DDM=null;
 const closeDD=()=>{if(DDM){DDM.el.remove();DDM.btn?.setAttribute('aria-expanded','false');DDM=null}};
-const ddButton=(name,opts,val)=>{const cur=opts.find(o=>o[0]!=='__g'&&String(o[0])===String(val));return`<span class=dd><button type=button class=ddb data-s=dd data-n="${name}" aria-haspopup=listbox aria-expanded=false><span>${esc(cur?cur[1]:'—')}</span>${I.chev}</button></span>`};
+const ddButton=(name,opts,val)=>{const cur=opts.find(o=>o[0]!=='__g'&&String(o[0])===String(val));return`<span class=dd><button type=button class=ddb data-s=dd data-n="${name}" aria-haspopup=listbox aria-expanded=false><span${name==='sel.font'&&cur&&cur[2]?` style="font-family:${cur[2].replace(/"/g,'&quot;')}"`:''}>${esc(cur?cur[1]:'—')}</span>${I.chev}</button></span>`};
 const openDD=(btn,opts,val,host,pick,fontPreview)=>{closeDD();const el=document.createElement('div');el.className='ddm';el.setAttribute('role','listbox');
  el.innerHTML=opts.map(([v,l,x])=>v==='__g'?`<div class=ddg>${esc(l)}</div>`:`<button type=button role=option class="ddo${String(v)===String(val)?' sel':''}" data-v="${esc(v)}" aria-selected=${String(v)===String(val)}${fontPreview&&x?` style="font-family:${x}"`:''}><span>${esc(l)}</span>${String(v)===String(val)?I.check:''}</button>`).join('');
  host.append(el);btn.setAttribute('aria-expanded','true');
@@ -225,6 +261,30 @@ const openDD=(btn,opts,val,host,pick,fontPreview)=>{closeDD();const el=document.
   if(e.key==='ArrowDown'){e.preventDefault();o[Math.min(o.length-1,i+1)]?.focus()}else if(e.key==='ArrowUp'){e.preventDefault();o[Math.max(0,i-1)]?.focus()}
   else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeDD();btn.focus()}};
  (el.querySelector('.sel')||el.querySelector('.ddo'))?.focus()};
+
+/* ---------- selector de tipografías: desplegable con buscador (compartido por la edición rápida y la avanzada) ----------
+   Cada nombre se muestra con su propia tipografía, pero la fuente solo se aplica (y por tanto se descarga) cuando la fila entra en pantalla. */
+const plain=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const openFontDD=(btn,val,host,pick)=>{closeDD();const el=document.createElement('div');el.className='ddm fdd';el.setAttribute('role','dialog');el.setAttribute('aria-label','Tipografías');
+ const opt=(k,l,c)=>`<button type=button role=option class="ddo${k===val?' sel':''}" data-v="${esc(k)}" data-n="${esc(plain(l))}" data-ff="${esc(c)}" aria-selected=${k===val}><span>${esc(l)}</span>${k===val?I.check:''}</button>`;
+ el.innerHTML=`<div class=fds><input type=text placeholder="Buscar tipografía…" aria-label="Buscar tipografía" autocomplete=off spellcheck=false></div><div class=fdl role=listbox>${opt('','Por defecto','')}${FGROUPS.map(([g,l])=>`<div class=ddg>${esc(g)}</div>`+l.map(([k,n,c])=>opt(k,n,c)).join('')).join('')}<p class=fde hidden>Sin resultados</p></div>`;
+ host.append(el);btn.setAttribute('aria-expanded','true');
+ const list=el.querySelector('.fdl'),inp=el.querySelector('input'),r=btn.getBoundingClientRect();
+ el.style.width=Math.max(r.width,250)+'px';list.style.maxHeight=Math.max(120,Math.min(340,innerHeight-90))+'px';
+ const h=el.offsetHeight,w=el.offsetWidth;let x=Math.min(r.left,innerWidth-w-8),y=r.bottom+4;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-4);
+ el.style.left=Math.max(8,x)+'px';el.style.top=y+'px';DDM={el,btn};
+ const io='IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.style.fontFamily=e.target.dataset.ff;io.unobserve(e.target)}}),{root:list,rootMargin:'80px'}):null;
+ list.querySelectorAll('.ddo[data-ff]').forEach(o=>{if(!o.dataset.ff)return;io?io.observe(o):o.style.fontFamily=o.dataset.ff});
+ const vis=()=>[...list.querySelectorAll('.ddo:not([hidden])')];
+ const filter=()=>{const q=plain(inp.value.trim());let n=0;list.querySelectorAll('.ddo').forEach(o=>{const ok=!q||o.dataset.n.includes(q);o.hidden=!ok;if(ok)n++});
+  list.querySelectorAll('.ddg').forEach(g=>{let s=g.nextElementSibling,any=false;while(s&&s.classList.contains('ddo')){if(!s.hidden)any=true;s=s.nextElementSibling}g.hidden=!any});list.querySelector('.fde').hidden=n>0};
+ inp.oninput=filter;
+ el.onclick=e=>{const b=e.target.closest('.ddo');if(!b)return;const v=b.dataset.v;closeDD();pick(v)};
+ el.onkeydown=e=>{const o=vis(),i=o.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){e.preventDefault();o[Math.min(o.length-1,i+1)]?.focus()}else if(e.key==='ArrowUp'){e.preventDefault();if(i<=0)inp.focus();else o[i-1].focus()}
+  else if(e.key==='Enter'&&document.activeElement===inp){e.preventDefault();const f=o.find(x=>x.dataset.v)||o[0];if(f){const v=f.dataset.v;closeDD();pick(v)}}
+  else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeDD();btn.focus()}};
+ inp.focus();(list.querySelector('.sel')||list.querySelector('.ddo'))?.scrollIntoView({block:'nearest'})};
 
 /* ---------- selector de color: paleta de 80, código HEX y selector libre ---------- */
 let POP=null;
@@ -337,14 +397,18 @@ const toggle=(k,label,val)=>`<div class="ctl row2"><span class=cl>${label}</span
 const seg=(act,opts,val)=>`<div class=seg>${opts.map(([v,l])=>`<button type=button data-s=${act} data-v=${v} class="${String(v)===String(val)?'on':''}">${l}</button>`).join('')}</div>`;
 const colorBtn=(k,label,shown,text,kd)=>`<div class="ctl row2"><span class=cl>${label}</span>${reset1(k,kd)}<button type=button class=cbtn data-s=pick data-k=${k}${kd?` data-kd=${kd}`:''}><i style="background:${shown||'conic-gradient(#E53935,#FACC15,#45D779,#38BDF8,#A78BFA,#E53935)'}"></i>${text}</button></div>`;
 const FOPTS=FONTS.map(([v,l,c])=>[v,l,c]);
+const FILLS=[['solid','Color completo'],['outline','Oscuro con contorno'],['neutral','Oscuro neutro'],['cats','Solo categorías'],['catline','Categorías subrayadas']];
+const fillSeg=(opts,val)=>`<div class="seg fill">${opts.map(([v,l],i)=>`<button type=button data-s=fill data-v=${v} class="${v===val?'on':''}" aria-pressed=${v===val}>${l}</button>`).join('')}</div>`;
 
 const sections=()=>{const{o,b,color,kind}=eff(),both=U.what==='both',isCat=U.what!=='hab',t=U.d.table,g=ST.geometry(U.d,U.widths);
- const mode=o.fill==='solid'?'solid':o.border==='none'?'neutral':'outline';
+ let mode=o.fill==='solid'?'solid':o.border==='none'?'neutral':'outline';
+ if(both){const c=eff('cat').o,h=eff('hab').o,hn=h.fill!=='solid'&&h.border==='none'&&!h.neon&&!h.grad;
+  if(c.fill==='solid'&&hn)mode='cats';else if(c.fill!=='solid'&&c.border==='underline'&&hn)mode='catline'}
  const hint=U.what==='hab'&&o.fill!=='solid'&&o.border==='none'&&!o.neon&&!o.grad?'<p class=hint>El color de los hábitos se ve al activar relleno, contorno, degradado o neón.</p>':'';
  const sample=color||'#45D779';
  /* 1 · diseño general */
  const design=(isCat?`<div class=lbl>Estilo de cabecera ${reset1('layout')}</div>${seg('layout',[['col','Columna lateral'],['bar','Barra horizontal']],o.layout)}`:'')+
-  `<div class=lbl>Relleno ${reset1('fill')}</div>${seg('fill',[['solid','Color completo'],['outline','Oscuro con contorno'],['neutral','Oscuro neutro']],mode)}`+
+  `<div class=lbl>Relleno ${reset1('fill')}</div>${fillSeg(both?FILLS:FILLS.slice(0,3),mode)}`+
   select('sel.align','Alineación',[...(isCat?[['auto','Automática']]:[]),['left','Izquierda'],['center','Centro'],['right','Derecha']],o.align,'align')+
   slider('opacity','Opacidad del relleno',o.opacity,0,100,' %');
  /* 2 · bordes y geometría */
@@ -361,7 +425,7 @@ const sections=()=>{const{o,b,color,kind}=eff(),both=U.what==='both',isCat=U.wha
   slider('dayW','Ancho columnas de días',t.dayW??Math.round(g.w[2]),40,175,' px','data-t',1,t.dayW==null?'Actual':null)+
   slider('spacing','Separación entre celdas',t.spacing??1,0,4,' px','data-t')+'<p class=hint>La franja anterior al lunes se mantiene siempre en 5 px.</p>';
  /* 4 · efectos visuales */
- const fx=toggle('neon','Neón suave',o.neon)+slider('shadow','Sombra',o.shadow,0,3,'')+'<div class=hr></div>'+
+ const fx=toggle('neon','Neón suave',o.neon)+'<div class=hr></div>'+
   toggle('grad','Degradado',o.grad)+(o.grad?select('sel.gradDir','Dirección',[['h','Horizontal'],['v','Vertical'],['d','Diagonal']],o.gradDir,'gradDir'):'')+'<div class=hr></div>'+
   slider('hover','Intensidad del hover',o.hover,0,40,' %');
  /* 5 · color y tipografía (también disponibles en la edición rápida) */
@@ -383,7 +447,7 @@ const panel=()=>{U.opts={};const B=blocks();
  ${sections().map(([k,l,h])=>{const on=U.open.has(k);return`<section class="card2 acc2${on?' open':''}"><button type=button class=ah data-s=acc data-k=${k} aria-expanded=${on}><span class=ti>${SI[k]}${l}</span>${I.chev}</button>${on?`<div class=ab>${h}</div>`:''}</section>`}).join('')}
  ${over?'<button type=button class=over data-s=over>Sobrescribir personalizaciones individuales…</button>':''}`};
 
-const drawPreview=()=>{U.el.querySelector('.pv').innerHTML=preview()};
+const drawPreview=()=>{const pv=U.el.querySelector('.pv');pv.innerHTML=preview();pv.setAttribute('style',ST.surface(U.d).vars)};
 const drawFoot=()=>{const cat=['incat','onecat'].includes(U.scope)||(U.what==='cat'&&U.scope==='one');
  U.el.querySelector('footer').innerHTML=`<span class=rm><button type=button class=link data-s=menu aria-expanded=${!!U.menu}>${I.reset} Restaurar apariencia ${I.chev}</button>${U.menu?`<span class=menu><button type=button data-s=restore data-v=scope>Ámbito seleccionado (volver a heredar)</button>${cat?'<button type=button data-s=restore data-v=cat>Categoría completa</button>':''}<button type=button data-s=restore data-v=all>Todo el Habit Tracker</button></span>`:''}</span>
  <span class=ibs><button type=button class=ib data-s=undo ${U.past.length?'':'disabled'} title="Deshacer (Ctrl+Z)" aria-label="Deshacer">${I.undo}</button><button type=button class=ib data-s=redo ${U.fut.length?'':'disabled'} title="Rehacer (Ctrl+Y)" aria-label="Rehacer">${I.redo}</button></span><span class=g></span><button type=button data-s=cancel>Cancelar</button><button type=button class=pri data-s=save>Guardar cambios</button>`};
@@ -428,7 +492,8 @@ ST.open=({widths,done})=>{if(U||Q)return;S.ensureStudio();
  el.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const{s,v,k,kd}=b.dataset;
   if(s==='dd'){const wasOpen=DDM&&DDM.btn===b;closePop();closeDD();if(wasOpen)return;const n=b.dataset.n,o=U.opts[n]||[];
    const cur=n.startsWith('top.')?U[n.slice(4)]:n==='sel.font'?(eff().o.font||''):n==='sel.weight'?eff().o.weight:eff().o[n.slice(4)];
-   return openDD(b,o,cur,U.el,v2=>ddPickAdv(n,v2),n==='sel.font')}
+   if(n==='sel.font')return openFontDD(b,cur,U.el,v2=>ddPickAdv(n,v2));
+   return openDD(b,o,cur,U.el,v2=>ddPickAdv(n,v2))}
   closeDD();
   if(s==='x')return tryClose();if(s==='cancel')return closeAdv();if(s==='save')return saveAdv();
   if(s==='undo'){closePop();return uGo('past','fut')}if(s==='redo'){closePop();return uGo('fut','past')}
@@ -442,7 +507,10 @@ ST.open=({widths,done})=>{if(U||Q)return;S.ensureStudio();
   else if(s==='radius')batch(()=>setKey('radius',+v));
   else if(s==='border')batch(()=>setKey('border',v));
   else if(s==='tg')batch(()=>setKey(k,!eff().o[k]));
-  else if(s==='fill')batch(()=>{const cur=eff().o.border;setKey('fill',v==='solid'?'solid':'dark');setKey('border',v==='outline'?(cur==='none'?'solid':cur):'none')});
+  else if(s==='fill')batch(()=>{
+   if(v==='cats'){setKey('fill','solid','cat');setKey('border','none','cat');setKey('fill','dark','hab');setKey('border','none','hab')}
+   else if(v==='catline'){setKey('fill','dark','cat');setKey('border','underline','cat');setKey('fill','dark','hab');setKey('border','none','hab')}
+   else{const cur=eff().o.border;setKey('fill',v==='solid'?'solid':'dark');setKey('border',v==='outline'?(cur==='none'?'solid':cur):'none')}});
   draw()});
  /* deslizadores: vista previa mientras se arrastra; el panel se redibuja al soltar */
  el.addEventListener('input',e=>{const t=e.target,k=t.dataset.r||t.dataset.t;if(!k||t.type!=='range')return;
@@ -454,11 +522,12 @@ ST.open=({widths,done})=>{if(U||Q)return;S.ensureStudio();
 /* ============ edición visual rápida (pintura directa sobre la tabla real) ============
    Solo escribe en un borrador de apariencia (Q.d). Nunca toca estados, registros, metas, prioridades ni nombres.
    Los cambios se ven al instante; no se guardan hasta pulsar «Guardar». */
-const QPROPS=[['color','Color de fondo'],['textColor','Color de texto'],['font','Tipografía'],['weight','Grosor']];
+const QPROPS=[['color','Color de fondo'],['textColor','Color de texto'],['font','Tipografía'],['weight','Grosor'],['style','Estilo']];
+const STY=[['underline','Subrayado','text-decoration:underline'],['italic','Cursiva','font-style:italic'],['strike','Tachado','text-decoration:line-through']],STYK=STY.map(s=>s[0]);
 const qDirty=()=>cfgKey(Q.d,true)!==Q.orig;
 const qJSON=()=>JSON.stringify(Q.d);
 ST.qeStart=({done,toast})=>{if(Q||U)return;S.ensureStudio();if(toast)toastFn=toast;
- Q={d:snapshot(),past:[],fut:[],prop:'color',target:'all',vals:{color:'#FACC15',textColor:'#FFFFFF',font:'mono',weight:800},stroke:null,done};Q.orig=cfgKey(Q.d,true);done?.()};
+ Q={d:snapshot(),past:[],fut:[],prop:'color',target:'all',vals:{color:'#FACC15',textColor:'#FFFFFF',font:'mono',weight:800,style:['underline']},stroke:null,done};Q.orig=cfgKey(Q.d,true);done?.()};
 const qeSave=()=>{if(!Q)return;const cfg=prune(clone(Q.d)),d=Q.done;Q=null;closePop();const ch=ST.commit(cfg);d?.();toastFn(ch?'Apariencia guardada':'Sin cambios que guardar')};
 const qeCancel=force=>{if(!Q)return;if(!force&&qDirty()&&!confirm('Hay cambios sin guardar. ¿Descartarlos?'))return;const d=Q.done;Q=null;closePop();d?.()};
 const qeGo=(from,to)=>{if(!Q[from].length)return;Q[to].push(qJSON());Q.d=JSON.parse(Q[from].pop());Q.done?.()};
@@ -467,9 +536,13 @@ ST.qeBar=()=>{if(!Q)return'';const p=Q.prop,v=Q.vals[p],dirtyNow=qDirty();
  let vals;
  if(p==='color'||p==='textColor'){const odd=v&&v!=='inherit'&&!QSW.includes(v)?`<button type=button class="qs sel" data-q=val data-v="${v}" style="background:${v}" title="${v}" aria-label="${v}"></button>`:'';
   vals=QSW.map(c=>`<button type=button class="qs${v===c?' sel':''}" data-q=val data-v="${c}" style="background:${c}" title="${c}" aria-label="${c}" aria-pressed=${v===c}></button>`).join('')+odd+`<button type=button class="qs more" data-q=more title="Más colores, HEX y selector libre" aria-label="Más colores">${I.plus}</button>`+inh}
- else if(p==='font')vals=FONTS.filter(f=>f[0]).map(([k,l,c])=>`<button type=button class="qchip${v===k?' sel':''}" data-q=val data-v=${k} style="font-family:${c}">${l}</button>`).join('')+inh;
+ else if(p==='font'){const ex=v&&v!=='inherit'&&!ST.FONT_QUICK.includes(v)?FONTS.find(f=>f[0]===v):null;
+  vals=FQ.map(([k,l,c])=>`<button type=button class="qchip${v===k?' sel':''}" data-q=val data-v=${k} style="font-family:${c}">${l}</button>`).join('')+
+   `<button type=button class="qchip qfont${ex?' sel':''}" data-q=fontdd aria-haspopup=dialog aria-expanded=false title="Catálogo completo de tipografías con buscador"${ex?` style="font-family:${ex[2]}"`:''}>${ex?esc(ex[1]):'Más tipografías'}${I.chev}</button>`+inh}
+ else if(p==='style'){const on=Array.isArray(v)?v:[];
+  vals=STY.map(([k,l,css])=>`<button type=button class="qchip${on.includes(k)?' sel':''}" data-q=sty data-v=${k} aria-pressed=${on.includes(k)} style="${css}">${l}</button>`).join('')+inh}
  else vals=WEIGHTS.map(([k,l])=>`<button type=button class="qchip${+v===k?' sel':''}" data-q=val data-v=${k} style="font-weight:${k}">${l}</button>`).join('')+inh;
- const help={color:'Selecciona un color y pulsa o arrastra sobre las categorías o hábitos. Pintar de nuevo el mismo color lo quita.',textColor:'Selecciona un color de texto y pulsa o arrastra sobre las categorías o hábitos.',font:'Elige una tipografía y aplícala pulsando o arrastrando sobre las casillas.',weight:'Elige un grosor de letra y aplícalo pulsando o arrastrando sobre las casillas.'}[p];
+ const help={color:'Selecciona un color y pulsa o arrastra sobre las categorías o hábitos. Pintar de nuevo el mismo color lo quita.',textColor:'Selecciona un color de texto y pulsa o arrastra sobre las categorías o hábitos.',font:'Elige una tipografía y aplícala pulsando o arrastrando sobre las casillas.',weight:'Elige un grosor de letra y aplícalo pulsando o arrastrando sobre las casillas.',style:'Elige uno o varios estilos (se combinan entre sí y con el resto de propiedades) y aplícalos pulsando o arrastrando sobre las casillas. Aplicar de nuevo los mismos estilos los quita.'}[p];
  return`<div class=qbar role=region aria-label="Edición visual rápida">
  <div class=qh><span class=qt0>${I.brush('#a78bfa')}<b>Edición visual rápida</b></span><span class=qst>${dirtyNow?'Cambios sin guardar':'Sin cambios'}</span><span class=g></span>
   <button type=button class=ib data-q=undo ${Q.past.length?'':'disabled'} title="Deshacer (Ctrl+Z)" aria-label="Deshacer">${I.undo}</button><button type=button class=ib data-q=redo ${Q.fut.length?'':'disabled'} title="Rehacer (Ctrl+Y)" aria-label="Rehacer">${I.redo}</button>
@@ -491,11 +564,18 @@ const setProp=(c,val)=>{const L=Q.d,p=Q.prop;let o;
  /* para ver el color de fondo la casilla debe tener relleno: solo es un ajuste visual */
  if(p==='color'){const h=c.kind==='hab'?D().habits.find(x=>x.id===c.id):null,b=blocks().find(x=>x.id===(c.kind==='cat'?c.id:h?.box));
   if(b){const f=c.kind==='cat'?catStyle(L,b).fill:habStyle(L,h,b).fill;if(f!=='solid')o.fill='solid'}}};
+/* estilos de texto (subrayado, cursiva, tachado): se combinan; el primer gesto decide si el trazo pinta o quita */
+const setSty=(c,st)=>{const val=Q.vals.style,keys=val==='inherit'?STYK:(Array.isArray(val)?val:[]);if(!keys.length)return;
+ const get=()=>c.kind==='cat'?Q.d.cats[c.id]?.cat:Q.d.habits[c.id],o0=get();
+ if(st.mode===null)st.mode=(val==='inherit'||keys.every(k=>o0&&o0[k]))?'erase':'paint';
+ if(st.mode==='erase'){if(o0)for(const k of keys)delete o0[k];return}
+ let o;if(c.kind==='cat'){const x=Q.d.cats[c.id]=Q.d.cats[c.id]||{};o=x.cat=x.cat||{}}else o=Q.d.habits[c.id]=Q.d.habits[c.id]||{};for(const k of keys)o[k]=true};
 const qpaint=c=>{const st=Q.stroke;if(!st||(Q.target==='cat'&&c.kind!=='cat')||(Q.target==='hab'&&c.kind!=='hab'))return;
  const k=c.kind+c.id;if(st.seen.has(k))return;st.seen.add(k);
- const val=Q.vals[Q.prop],cur=ownOf(c);
- if(st.mode===null)st.mode=(val==='inherit'||(cur!==undefined&&String(cur).toUpperCase()===String(val).toUpperCase()))?'erase':'paint';
- const before=qJSON();setProp(c,st.mode==='erase'?undefined:Q.prop==='weight'?+val:val);
+ const val=Q.vals[Q.prop],cur=Q.prop==='style'?undefined:ownOf(c),before=qJSON();
+ if(Q.prop==='style')setSty(c,st);
+ else{if(st.mode===null)st.mode=(val==='inherit'||(cur!==undefined&&String(cur).toUpperCase()===String(val).toUpperCase()))?'erase':'paint';
+  setProp(c,st.mode==='erase'?undefined:Q.prop==='weight'?+val:val)}
  if(qJSON()===before)return;
  if(!st.snapped){Q.past.push(before);if(Q.past.length>80)Q.past.shift();Q.fut=[];st.snapped=true}
  Q.done?.()};
@@ -506,6 +586,9 @@ document.addEventListener('pointerup',qEnd);document.addEventListener('pointerca
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.qbar [data-q]');if(!b||!Q)return;e.preventDefault();const a=b.dataset.q,v=b.dataset.v;
  if(a==='more')return POP&&POP.dataset.q?closePop():(qMore(b),POP.dataset.q=1);
  closePop();
+ if(a==='fontdd'){const was=DDM&&DDM.btn===b;closeDD();if(was)return;return openFontDD(b,Q.vals.font==='inherit'?'':Q.vals.font,document.body,k=>{Q.vals.font=k||'inherit';Q.done?.()})}
+ if(a==='sty'){const cur=Array.isArray(Q.vals.style)?[...Q.vals.style]:[],i=cur.indexOf(v);if(i<0)cur.push(v);else cur.splice(i,1);Q.vals.style=cur;return Q.done?.()}
+ closeDD();
  if(a==='save')return qeSave();if(a==='cancel')return qeCancel();
  if(a==='undo')return qeGo('past','fut');if(a==='redo')return qeGo('fut','past');
  if(a==='prop')Q.prop=v;else if(a==='target')Q.target=v;else if(a==='val')Q.vals[Q.prop]=v;
@@ -518,10 +601,14 @@ document.addEventListener('keydown',e=>{if(!Q||document.querySelector('dialog[op
 /* ============ menú de AXIS Studio y gestión de temas ============ */
 let M=null;
 const closeMenu=()=>{if(!M)return;const el=M.el;closeDD();M=null;el.close();el.remove()};
-const thumb=cfg=>ST.withSurface(null,()=>thumb0(cfg));
-const thumb0=cfg=>{const g=cfg.global||{},gc=clean(g.cat),gh=clean(g.hab),col=gc.color||Object.values(cfg.base||{}).find(Boolean)||'#45D779';
- const c=ST.skin({...DEF.cat,...gc,color:col,size:11},'Aa',{}),h=ST.skin({...DEF.hab,...gh,color:gh.color||col,size:11},'Hábito',{});
- return`<span class=thumb><span class=tile style="${c.td}">${c.html}</span><span class=tile style="${h.td}">${h.html}</span></span>`};
+/* miniatura fiel: tres categorías reales del usuario pintadas con la configuración y la superficie del tema (mismo motor que la tabla) */
+const thumb=cfg=>ST.withSurface(cfg,()=>thumb0(cfg));
+const thumb0=cfg=>{const base={...snapshot().base,...(cfg.base||{})},c2={...cfg,base},sf=SURF,st=D().statuses.find(x=>x.id==='x')||D().statuses[0];
+ let bl=blocks().filter(b=>habitsOf(b.id).length).slice(0,3);if(!bl.length)bl=[{id:'t0',color:'#45D779'},{id:'t1',color:'#38BDF8'},{id:'t2',color:'#A78BFA'}];
+ const cell=c=>`<span class="tcell" style="background:${c}"></span>`;
+ const rows=bl.map(b=>{const k=ST.skin({...catStyle(c2,b),size:9,height:null},'Aa',{}),h=ST.skin({...habStyle(c2,{id:'-'},b),size:9},'Hábito',{}),col=catStyle(c2,b).color;
+  return`<span class=tile style="${k.td}">${k.html}</span><span class=tile style="${h.td}">${h.html}</span>${cell(st?st.color:col)}${cell(sf.cell2)}${cell(sf.cell2)}`}).join('');
+ return`<span class=thumb style="background:${sf.out||sf.grid}"><span class=tgrid style="background:${sf.grid}">${rows}</span></span>`};
 const hiNow=()=>D().settings.hi==='drop'?'drop':'quick';
 const interHtml=()=>`<section class=tapp><div class=cap>Modo de interacción del tracker</div><div class=seg role=group aria-label="Modo de interacción">${[['quick','Marcado rápido'],['drop','Desplegable']].map(([v,l])=>`<button type=button data-m=ihi data-v=${v} aria-pressed=${hiNow()===v} class="${hiNow()===v?'on':''}">${l}</button>`).join('')}</div>
  <p class=hint><b>Marcado rápido:</b> elige un estado, la goma o el cursor neutro y marca pulsando o arrastrando. <b>Desplegable:</b> al pulsar una casilla se abre un menú con todos los estados. Ambos modos usan los mismos estados y datos; la preferencia se guarda y coincide con el selector de la barra del tracker.</p></section>`;
@@ -536,7 +623,7 @@ const homeHtml=()=>{const act=activeTheme();
  <button type=button class=mcard data-m=look><span class=mh><span class=mt>${I.sun}<b>Apariencia</b></span>${I.right}</span>
   <span class=md>Fondos · Modo claro y oscuro · Superficies</span></button>
  <button type=button class=mcard data-m=themes><span class=mh><span class=mt>${I.palette}<b>Temas</b></span>${I.right}</span>
-  <span class=md>Classic · Minimal · Tactical · Neon · Excel Mode…</span></button>
+  <span class=md>Classic · Midnight · Paper · Pastel · Crimson · Nordic…</span></button>
  <button type=button class=mcard data-m=inter><span class=mh><span class=mt>${I.cur}<b>Modo de interacción del tracker</b></span>${I.right}</span>
   <span class=md>Marcado rápido · Desplegable</span></button>
  <div class=mfoot><span class=g></span><span class=ibs><button type=button class=ib data-m=undo ${ST.canUndo()?'':'disabled'} title="Deshacer el último cambio estético" aria-label="Deshacer">${I.undo}</button><button type=button class=ib data-m=redo ${ST.canRedo()?'':'disabled'} title="Rehacer" aria-label="Rehacer">${I.redo}</button></span></div>`};
@@ -633,5 +720,5 @@ ST.menu=({widths,done,toast,preview})=>{if(M||U||Q)return;S.ensureStudio();if(to
 
 ST.close=()=>{closeAdv();closeMenu();qeCancel(true);closePop();closeDD()};
 ST.toast=f=>{toastFn=f};
-document.addEventListener('pointerdown',e=>{if(DDM&&!e.target.closest('.ddm,.ddb'))closeDD()},true);
+document.addEventListener('pointerdown',e=>{if(DDM&&!e.target.closest('.ddm,.ddb,.qfont'))closeDD()},true);
 })();

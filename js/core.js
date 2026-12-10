@@ -1,7 +1,7 @@
 /* AXIS · núcleo: datos, almacenamiento, lógica y motor de recomendaciones. Sin dependencias de interfaz. */
 (()=>{
 /* Almacenamiento independiente por versión (mismo origen file:// compartido entre HTML): personal → sop.data (como siempre), demostración → sop.demo, en blanco → sop.blank */
-const S=window.SOP={},KEY=window.AXIS_PERSONAL?'sop.data':window.AXIS_DEMO?'sop.demo':'sop.blank',VER=1,pad=n=>String(n).padStart(2,'0');
+const S=window.SOP={},KEY=window.AXIS_PERSONAL?'sop.data':window.AXIS_DEMO?'sop.demo2':'sop.blank',VER=1,pad=n=>String(n).padStart(2,'0');
 S.uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 S.ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 S.parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
@@ -33,7 +33,7 @@ function seed(withPersonal=true){
   logs:{},snaps:{},sessions:[],ideas:[],timer:null,
   subjects:(Q.subjects||[]).map(name=>sp({name,archived:false})),
   goals:(Q.goals||[]).map(([name,imp,src,target])=>g(name,imp,src.replace(/^h:@(.+)$/,(m,n)=>'h:'+(habits.find(h=>h.name===n)||{}).id),target)),
-  settings:FACTORY.settings(),
+  settings:{...FACTORY.settings(),...(Q.settings||{})},
   ...(Q.extras?{demo:IS_DEMO,...Q.extras({sp,uid:S.uid,today:S.today(),addD:S.addD,wk:S.wk,habits})}:{})};
 }
 
