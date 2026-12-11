@@ -882,6 +882,10 @@ const endDrag=()=>{if(rz){let redraw=false;if(rz.t==='c'){if(rz.key!=='hab'||Mat
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
 const inl=(el,val,type,w,save)=>{const inp=document.createElement('input');inp.type=type||'text';inp.value=val;inp.className='nmi';inp.style.width=Math.max(w||60,el.offsetWidth+(w?0:24))+'px';el.replaceWith(inp);inp.focus();inp.select();let done=false;
  const end=ok=>{if(done)return;done=true;if(ok)save(inp.value.trim());render()};inp.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter')end(true);else if(ev.key==='Escape')end(false)};inp.onblur=()=>end(true)};
+/* Edición rápida (DEMO): doble clic sobre el nombre de un hábito o de un bloque abre su ventana de edición existente, sin activar «Editar Tracker». */
+document.addEventListener('dblclick',e=>{if(route!=='habitos'||ui.hedit||ui.sted||ST.qeOn()||document.querySelector('dialog[open]'))return;const t=e.target.closest&&e.target.closest('#main td.hn,#main td.catl');if(!t||e.target.closest('button,a,input,select,textarea,.rzr,.rzc'))return;const tr=t.closest('tr');if(!tr)return;
+ if(t.classList.contains('hn')){if(!tr.dataset.hid||t.classList.contains('add'))return;e.preventDefault();getSelection()?.removeAllRanges();A.hedit({id:tr.dataset.hid})}
+ else if(tr.dataset.b){e.preventDefault();getSelection()?.removeAllRanges();A.bkedit({b:tr.dataset.b})}});
 document.addEventListener('dblclick',e=>{const g=e.target.closest&&e.target.closest('.rzc');
  if(g){const tb=g.closest('table'),k=tb.dataset.t,arr=CW(k).slice();if(k==='hab')studioWidthToManual(+g.dataset.c,arr);arr[+g.dataset.c]=null;saveCW(k,arr);return render()}
  if(!(e.target.closest&&e.target.closest('.hab.edit')))return;
